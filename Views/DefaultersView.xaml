@@ -1,0 +1,126 @@
+<UserControl x:Class="PatpediApp.Views.DefaultersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="clr-namespace:PatpediApp.Helpers"
+             Background="{StaticResource ContentBgBrush}">
+    <UserControl.Resources>
+        <h:CurrencyConverter x:Key="CurrFmt"/>
+    </UserControl.Resources>
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header + Month selector -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="थकबाकीदार यादी" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="वर्गणी व कर्ज हप्ता थकीत सभासद"
+                           Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="महिना:" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <ComboBox Width="140" Height="34"
+                          ItemsSource="{Binding MonthNames}"
+                          SelectedIndex="{Binding SelMonth, Converter={StaticResource MonthIdxConv}}"/>
+                <TextBox Width="70" Height="34" Margin="8,0,0,0"
+                         Text="{Binding SelYear, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Summary cards -->
+        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,20">
+            <Border Background="#FEF2F2" CornerRadius="10" Padding="16,12" Margin="0,0,8,0"
+                    BorderBrush="#FECACA" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="वर्गणी थकबाकीदार" FontSize="10" FontWeight="SemiBold" Foreground="#991B1B" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding ShareDefaulterCount}" FontSize="28" FontWeight="Bold" Foreground="#DC2626"/>
+                    <TextBlock Text="सभासदांनी भरले नाही" FontSize="11" Foreground="#991B1B" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Background="#FEF2F2" CornerRadius="10" Padding="16,12" Margin="4,0"
+                    BorderBrush="#FECACA" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="वर्गणी बाकी रक्कम" FontSize="10" FontWeight="SemiBold" Foreground="#991B1B" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding TotalSharePending, StringFormat='₹{0:N0}'}" FontSize="22" FontWeight="Bold" Foreground="#DC2626"/>
+                    <TextBlock Text="एकूण थकीत" FontSize="11" Foreground="#991B1B" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Background="#FFFBEB" CornerRadius="10" Padding="16,12" Margin="4,0"
+                    BorderBrush="#FDE68A" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="कर्ज थकबाकीदार" FontSize="10" FontWeight="SemiBold" Foreground="#92400E" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding LoanDefaulterCount}" FontSize="28" FontWeight="Bold" Foreground="#B45309"/>
+                    <TextBlock Text="सभासद थकीत" FontSize="11" Foreground="#92400E" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Background="#FFFBEB" CornerRadius="10" Padding="16,12" Margin="8,0,0,0"
+                    BorderBrush="#FDE68A" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="कर्ज हप्ता थकीत रक्कम" FontSize="10" FontWeight="SemiBold" Foreground="#92400E" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding TotalLoanOverdue, StringFormat='₹{0:N0}'}" FontSize="22" FontWeight="Bold" Foreground="#B45309"/>
+                    <TextBlock Text="एकूण थकीत हप्ता" FontSize="11" Foreground="#92400E" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Share Defaulters -->
+        <TextBlock Grid.Row="2" Text="वर्गणी थकबाकीदार सभासद" FontSize="15" FontWeight="Bold"
+                   Foreground="#DC2626" Margin="0,0,0,10"/>
+        <Border Grid.Row="3" CornerRadius="12" BorderBrush="#FECACA" BorderThickness="1"
+                ClipToBounds="True" Margin="0,0,0,16">
+            <DataGrid ItemsSource="{Binding ShareDefaulters}" RowBackground="#FFFAFA" AlternatingRowBackground="#FEF2F2">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="अ.क्र."         Binding="{Binding MemberId}"    Width="50"/>
+                    <DataGridTextColumn Header="सभासद"    Binding="{Binding MemberName}"  Width="*"/>
+                    <DataGridTextColumn Header="शाळा"    Binding="{Binding SchoolName}"  Width="180"/>
+                    <DataGridTextColumn Header="मासिक वर्गणी" Binding="{Binding ShareAmount, StringFormat='₹{0:N0}'}" Width="110"/>
+                    <DataGridTextColumn Header="चुकलेले"    Binding="{Binding MissedLabel}" Width="100"/>
+                    <DataGridTemplateColumn Header="एकूण बाकी" Width="110">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding TotalDue, StringFormat='₹{0:N0}'}"
+                                           Padding="12,10" FontWeight="Bold" Foreground="#DC2626"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Loan Defaulters -->
+        <TextBlock Grid.Row="4" Text="कर्ज हप्ता थकबाकीदार (थकीत हप्ते)" FontSize="15" FontWeight="Bold"
+                   Foreground="#B45309" Margin="0,0,0,10"/>
+        <Border Grid.Row="5" CornerRadius="12" BorderBrush="#FDE68A" BorderThickness="1"
+                ClipToBounds="True">
+            <DataGrid ItemsSource="{Binding LoanDefaulters}" RowBackground="#FFFDF5" AlternatingRowBackground="#FFFBEB">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="अ.क्र."          Binding="{Binding MemberId}"      Width="50"/>
+                    <DataGridTextColumn Header="सभासद"     Binding="{Binding MemberName}"    Width="*"/>
+                    <DataGridTextColumn Header="शाळा"     Binding="{Binding SchoolName}"    Width="170"/>
+                    <DataGridTextColumn Header="कर्ज क्र."     Binding="{Binding LoanId}"        Width="70"/>
+                    <DataGridTextColumn Header="कर्ज रक्कम"   Binding="{Binding LoanAmount, StringFormat='₹{0:N0}'}" Width="100"/>
+                    <DataGridTextColumn Header="थकीत"    Binding="{Binding OverdueLabel}"  Width="110"/>
+                    <DataGridTemplateColumn Header="एकूण थकीत हप्ता" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding OverdueTotalEMI, StringFormat='₹{0:N0}'}"
+                                           Padding="12,10" FontWeight="Bold" Foreground="#B45309"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

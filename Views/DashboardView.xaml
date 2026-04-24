@@ -1,0 +1,162 @@
+<UserControl x:Class="PatpediApp.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="clr-namespace:PatpediApp.Helpers"
+             Background="{DynamicResource ContentBgBrush}">
+    <UserControl.Resources>
+        <h:CurrencyConverter x:Key="CurrFmt"/>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,28,28,28">
+
+            <!-- Page title -->
+            <TextBlock Text="डॅशबोर्ड" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
+            <TextBlock Text="आर्थिक आढावा · March 2026" Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,0,0,22"/>
+
+            <!-- Metric cards row 1 -->
+            <UniformGrid Columns="3" Margin="0,0,0,16">
+                <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="एकूण सभासद" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding TotalMembers}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                        <TextBlock Text="शाळांमध्ये सक्रिय" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource MetricCard}" Margin="4,0">
+                    <StackPanel>
+                        <TextBlock Text="एकूण भागभांडवल" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding ShareCapital, Converter={StaticResource CurrFmt}}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}"/>
+                        <TextBlock Text="वर्गणी × सभासद × महिने" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource MetricCard}" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="सक्रिय कर्जे" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding ActiveLoans}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource AccentAmberBrush}"/>
+                        <TextBlock Text="{Binding Outstanding, Converter={StaticResource CurrFmt}, StringFormat='थकीत: {0}'}"
+                                   FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Metric cards row 2 -->
+            <UniformGrid Columns="3" Margin="0,0,0,20">
+                <Border Style="{StaticResource MetricCard}" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="व्याज उत्पन्न" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding InterestIncome, Converter={StaticResource CurrFmt}}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource MetricCard}" Margin="4,0">
+                    <StackPanel>
+                        <TextBlock Text="एकूण खर्च" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding TotalExpenses, Converter={StaticResource CurrFmt}}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource MetricCard}" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="निव्वळ नफा / (तोटा)" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding NetSurplus, Converter={StaticResource CurrFmt}}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- March collection + loan summary -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- March Collection -->
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="मार्च २०२६ — वर्गणी संकलन" FontSize="15" FontWeight="Bold" Margin="0,0,0,14"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="भरलेले" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                                <TextBlock Text="{Binding MarchPaid}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="बाकी" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                                <TextBlock Text="{Binding MarchPending}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="एकूण" FontSize="12" Foreground="{StaticResource TextMutedBrush}"/>
+                                <TextBlock Text="{Binding TotalMembers}" FontSize="20" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+                        <!-- Progress bar -->
+                        <Border Height="12" Background="#F1F5F9" CornerRadius="6" Margin="0,0,0,10" ClipToBounds="True">
+                            <Border HorizontalAlignment="Left" Height="12" CornerRadius="6"
+                                    Background="#0F766E">
+                                <Border.Width>
+                                    <MultiBinding>
+                                        <MultiBinding.Converter>
+                                            <h:PctWidthConverter/>
+                                        </MultiBinding.Converter>
+                                        <Binding Path="MarchPct"/>
+                                        <Binding RelativeSource="{RelativeSource AncestorType=Border, AncestorLevel=2}" Path="ActualWidth"/>
+                                    </MultiBinding>
+                                </Border.Width>
+                            </Border>
+                        </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}">
+                                <TextBlock.Text><Binding Path="MarchCollected" Converter="{StaticResource CurrFmt}" StringFormat="Collected: {0}"/></TextBlock.Text>
+                            </TextBlock>
+                            <TextBlock Grid.Column="1" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource DangerBrush}" HorizontalAlignment="Right">
+                                <TextBlock.Text><Binding Path="MarchPendingAmt" Converter="{StaticResource CurrFmt}" StringFormat="Pending: {0}"/></TextBlock.Text>
+                            </TextBlock>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- School-wise stats -->
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="शाळानिहाय — मार्च २०२६" FontSize="15" FontWeight="Bold" Margin="0,0,0,12"/>
+                        <ItemsControl ItemsSource="{Binding SchoolStats}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="60"/>
+                                            <ColumnDefinition Width="90"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding SchoolName}" FontSize="12"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="12"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold"/>
+                                        <Border Grid.Column="2" Height="8" Background="#E2E8F0" CornerRadius="4" VerticalAlignment="Center" ClipToBounds="True">
+                                            <Border HorizontalAlignment="Left" Height="8" CornerRadius="4" Background="#0F766E">
+                                                <Border.Width>
+                                                    <MultiBinding>
+                                                        <MultiBinding.Converter>
+                                                            <h:PctWidthConverter/>
+                                                        </MultiBinding.Converter>
+                                                        <Binding Path="Pct"/>
+                                                        <Binding RelativeSource="{RelativeSource AncestorType=Border, AncestorLevel=2}" Path="ActualWidth"/>
+                                                    </MultiBinding>
+                                                </Border.Width>
+                                            </Border>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

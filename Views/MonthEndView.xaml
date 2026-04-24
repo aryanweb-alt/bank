@@ -1,0 +1,92 @@
+<UserControl x:Class="PatpediApp.Views.MonthEndView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="clr-namespace:PatpediApp.Helpers"
+             Background="{DynamicResource ContentBgBrush}">
+    <UserControl.Resources>
+        <h:CurrencyConverter x:Key="CurrFmt"/>
+        <h:MonthIndexConverter x:Key="MonthIdxConv"/>
+    </UserControl.Resources>
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="90"/>
+            </Grid.ColumnDefinitions>
+            
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="वसुली यादी (Demand List)" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="शाळेनुसार मासिक कपात यादी" Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,2,0,0"/>
+            </StackPanel>
+
+            <ComboBox Grid.Column="2" Width="220" Height="36" ItemsSource="{Binding Schools}" 
+                      SelectedValuePath="Id" DisplayMemberPath="Name" SelectedValue="{Binding SelSchoolId}"/>
+            
+            <ComboBox Grid.Column="4" Height="36" ItemsSource="{Binding MonthNames}" SelectedIndex="{Binding SelMonth, Converter={StaticResource MonthIdxConv}}"/>
+            
+            <TextBox Grid.Column="6" Height="36" Text="{Binding SelYear, UpdateSourceTrigger=PropertyChanged}" TextAlignment="Center"/>
+        </Grid>
+
+        <Border Grid.Row="2" CornerRadius="8" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True" Background="White">
+            <DataGrid x:Name="PrintableGrid" ItemsSource="{Binding DemandList}" SelectionUnit="CellOrRowHeader" ClipboardCopyMode="ExcludeHeader" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#F1F5F9" BorderThickness="0">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="अ.क्र." Binding="{Binding SrNo}" Width="60"/>
+                    <DataGridTextColumn Header="पान क्र." Binding="{Binding PageNumber}" Width="80"/>
+                    <DataGridTextColumn Header="सभासदाचे नाव" Binding="{Binding MemberName}" Width="*"/>
+                    
+                    <DataGridTemplateColumn Header="मासिक वर्गणी" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding MonthlyContribution, Converter={StaticResource CurrFmt}}" Padding="12,10" Foreground="#0F766E" FontWeight="SemiBold"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="कर्ज हप्ता (EMI)" Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding LoanEmi, Converter={StaticResource CurrFmt}}" Padding="12,10" Foreground="#991B1B" FontWeight="SemiBold"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="एकूण कपात" Width="140">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding TotalDeduction, Converter={StaticResource CurrFmt}}" Padding="12,10" FontWeight="Bold" Foreground="Black"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="3" Background="#F8FAFC" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1,0,1,1" CornerRadius="0,0,8,8" Padding="16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="130"/>
+                    <ColumnDefinition Width="130"/>
+                    <ColumnDefinition Width="140"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="एकूण रक्कम (Grand Total):" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,20,0" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding TotalMonthly, Converter={StaticResource CurrFmt}}" FontWeight="Bold" Foreground="#0F766E" Padding="12,0"/>
+                <TextBlock Grid.Column="2" Text="{Binding TotalEmi, Converter={StaticResource CurrFmt}}" FontWeight="Bold" Foreground="#991B1B" Padding="12,0"/>
+                <TextBlock Grid.Column="3" Text="{Binding GrandTotal, Converter={StaticResource CurrFmt}}" FontWeight="Bold" FontSize="16" Foreground="Black" Padding="12,0"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

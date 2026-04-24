@@ -1,0 +1,154 @@
+<UserControl x:Class="PatpediApp.Views.MembersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="clr-namespace:PatpediApp.Helpers"
+             Background="{DynamicResource ContentBgBrush}">
+    <UserControl.Resources>
+        <h:CurrencyConverter x:Key="CurrFmt"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <Grid>
+        
+        <Grid Margin="28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="सभासद नोंदणी (Members)" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="सर्व सभासदांची यादी व व्यवस्थापन" Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,2,0,0"/>
+                </StackPanel>
+                
+                <Button Grid.Column="1" Style="{StaticResource BtnPrimary}" Command="{Binding OpenAddPopupCmd}" Content="➕ नवीन सभासद जोडा" Height="42" Padding="20,0" FontSize="14"/>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="250"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="250"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Height="38"/>
+                <ComboBox Grid.Column="2" ItemsSource="{Binding Schools}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding FilterSchoolId}" Height="38"/>
+                <CheckBox Grid.Column="4" Content="निष्क्रीय दाखवा" IsChecked="{Binding ShowInactive}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#64748B"/>
+            </Grid>
+
+            <Border Grid.Row="2" CornerRadius="10" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True" Background="White">
+                <DataGrid ItemsSource="{Binding Members}" SelectedItem="{Binding SelectedMember}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="पान क्र." Binding="{Binding PageNumber}" Width="65"/>
+                        <DataGridTextColumn Header="नाव" Binding="{Binding Name}" Width="2*"/>
+                        <DataGridTextColumn Header="शाळा" Binding="{Binding SchoolName}" Width="1.5*"/>
+                        <DataGridTextColumn Header="संपर्क" Binding="{Binding ContactNumber}" Width="100"/>
+                        
+                        <DataGridTemplateColumn Header="भाग रक्कम" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding ShareBalance, Converter={StaticResource CurrFmt}}" Padding="12,10" Foreground="#0F766E" FontWeight="SemiBold"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        
+                        <DataGridTemplateColumn Header="मासिक वर्गणी" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding MonthlyContribution, Converter={StaticResource CurrFmt}}" Padding="12,10" Foreground="#B45309" FontWeight="SemiBold"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        
+                        <DataGridTemplateColumn Header="कृती (Actions)" Width="140">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="8,0">
+                                        <Button Command="{Binding DataContext.EditMemberCmd, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                Content="✏ Edit" Background="Transparent" Foreground="#0F766E" Cursor="Hand" BorderThickness="0" Margin="0,0,12,0"/>
+                                        <Button Command="{Binding DataContext.ToggleActiveCmd, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                Content="Active Toggle" Background="Transparent" Foreground="#64748B" Cursor="Hand" BorderThickness="0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+        <Grid Visibility="{Binding IsAddPopupOpen, Converter={StaticResource BoolToVis}}">
+            <Border Background="#990F172A"/> <Border Background="White" Width="700" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="12" Padding="30">
+                <Border.Effect><DropShadowEffect Color="Black" Opacity="0.25" BlurRadius="30" ShadowDepth="10"/></Border.Effect>
+                <StackPanel>
+                    <TextBlock Text="नवीन सभासद अर्ज (New Member)" FontSize="20" FontWeight="Bold" Margin="0,0,0,24"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="नाव *" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="पान क्र." Style="{StaticResource FormLabel}"/><TextBox Text="{Binding NewPageNumber, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="संपर्क क्रमांक" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding NewContact, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="मासिक वर्गणी (₹)" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding NewMonthlyContribution, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="शाळा *" Style="{StaticResource FormLabel}"/><ComboBox ItemsSource="{Binding Schools}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding NewSchoolId}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="पद (Designation)" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding NewDesignation, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="नोंदणी दिनांक" Style="{StaticResource FormLabel}"/><DatePicker SelectedDate="{Binding NewJoinDate}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="भाग रक्कम (Shares ₹)" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding NewShareBalance, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="पत्ता" Style="{StaticResource FormLabel}"/>
+                    <TextBox Text="{Binding NewAddress, UpdateSourceTrigger=PropertyChanged}" Height="50" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,24"/>
+                    
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="रद्द करा (Cancel)" Command="{Binding CloseAddPopupCmd}" Background="Transparent" Foreground="#64748B" BorderThickness="0" Margin="0,0,16,0" Cursor="Hand" FontWeight="Bold"/>
+                        <Button Content="✓ जतन करा (Save)" Command="{Binding AddMemberCmd}" Style="{StaticResource BtnPrimary}" Padding="20,10" Height="40"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+            <Border Background="#990F172A"/> 
+            <Border Background="White" Width="700" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="12" Padding="30">
+                <Border.Effect><DropShadowEffect Color="Black" Opacity="0.25" BlurRadius="30" ShadowDepth="10"/></Border.Effect>
+                <StackPanel>
+                    <TextBlock Text="सभासद माहिती अद्यतनित करा (Edit Member)" FontSize="20" FontWeight="Bold" Margin="0,0,0,24" Foreground="#1E40AF"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="नाव *" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="पान क्र." Style="{StaticResource FormLabel}"/><TextBox Text="{Binding EditPageNumber, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="संपर्क क्रमांक" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding EditContact, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="मासिक वर्गणी (₹)" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding EditMonthlyContribution, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="शाळा *" Style="{StaticResource FormLabel}"/><ComboBox ItemsSource="{Binding Schools}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding EditSchoolId}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="पद (Designation)" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding EditDesignation, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="नोंदणी दिनांक" Style="{StaticResource FormLabel}"/><DatePicker SelectedDate="{Binding EditJoinDate}" Height="36" Margin="0,0,0,12"/>
+                            <TextBlock Text="भाग रक्कम (Shares ₹)" Style="{StaticResource FormLabel}"/><TextBox Text="{Binding EditShareBalance, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="पत्ता" Style="{StaticResource FormLabel}"/>
+                    <TextBox Text="{Binding EditAddress, UpdateSourceTrigger=PropertyChanged}" Height="50" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,16"/>
+                    
+                    <Grid Margin="0,10,0,0">
+                        <Button HorizontalAlignment="Left" Content="🗑 Delete Member" Command="{Binding DeleteMemberCmd}" Style="{StaticResource BtnDanger}" Padding="16,8" Height="38"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="रद्द करा (Cancel)" Command="{Binding CancelEditCmd}" Background="Transparent" Foreground="#64748B" BorderThickness="0" Margin="0,0,16,0" Cursor="Hand" FontWeight="Bold"/>
+                            <Button Content="✓ अपडेट करा (Update)" Command="{Binding SaveEditCmd}" Style="{StaticResource BtnPrimary}" Background="#1E40AF" Padding="20,10" Height="38"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+        
+    </Grid>
+</UserControl>

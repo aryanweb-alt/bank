@@ -1,0 +1,171 @@
+<UserControl x:Class="PatpediApp.Views.SchoolsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="clr-namespace:PatpediApp.Helpers"
+             Background="{DynamicResource ContentBgBrush}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter     x:Key="BoolToVis"/>
+        <h:InverseBoolToVisibilityConverter x:Key="InvBoolToVis"/>
+    </UserControl.Resources>
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="330"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,20">
+            <TextBlock Text="शाळा" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="शाळा जोडा, संपादित करा किंवा हटवा"
+                       Foreground="{StaticResource TextMutedBrush}" FontSize="13" Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- ── ADD SCHOOL FORM ── -->
+        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="नवीन शाळा जोडा" FontSize="14" FontWeight="Bold" Margin="0,0,0,14"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="शाळेचे नाव" Style="{StaticResource FormLabel}"/>
+                        <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Height="36"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="गाव / ठिकाण" Style="{StaticResource FormLabel}"/>
+                        <TextBox Text="{Binding NewLocation, UpdateSourceTrigger=PropertyChanged}" Height="36"/>
+                    </StackPanel>
+                </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="मुख्याध्यापकाचे नाव" Style="{StaticResource FormLabel}"/>
+                        <TextBox Text="{Binding NewPrinciple, UpdateSourceTrigger=PropertyChanged}" Height="36"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="संपर्क क्रमांक" Style="{StaticResource FormLabel}"/>
+                        <TextBox Text="{Binding NewContact, UpdateSourceTrigger=PropertyChanged}" Height="36"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
+                        <Button Style="{StaticResource BtnPrimary}" Command="{Binding AddSchoolCmd}"
+                                Content="+ शाळा जोडा" Height="36" Padding="16,0"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding StatusMsg}" Foreground="{StaticResource PrimaryBrush}"
+                           FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── SCHOOLS LIST ── -->
+        <Border Grid.Row="2" Grid.Column="0"
+                CornerRadius="12" BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1" ClipToBounds="True">
+            <DataGrid ItemsSource="{Binding Schools}"
+                      SelectedItem="{Binding SelectedSchool}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="अ.क्र."         Binding="{Binding Id}"            Width="45"/>
+                    <DataGridTextColumn Header="शाळेचे नाव" Binding="{Binding Name}"        Width="*"/>
+                    <DataGridTextColumn Header="ठिकाण"  Binding="{Binding Location}"      Width="130"/>
+                    <DataGridTextColumn Header="मुख्याध्यापक" Binding="{Binding PrincipleName}" Width="130"/>
+                    <DataGridTextColumn Header="संपर्क"   Binding="{Binding ContactNumber}" Width="110"/>
+                    <DataGridTemplateColumn Header="सभासद" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Padding="12,10" FontWeight="SemiBold"
+                                           Foreground="{StaticResource PrimaryBrush}">
+                                    <Run Text="{Binding MemberCount}"/>
+                                    <Run Text=" सभासद"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- ── RIGHT PANEL: No selection ── -->
+        <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="2"
+                Style="{StaticResource Card}"
+                Visibility="{Binding HasSelection, Converter={StaticResource InvBoolToVis}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="🏫" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                <TextBlock Text="शाळा निवडा — संपादन किंवा हटवण्यासाठी"
+                           Foreground="{StaticResource TextMutedBrush}" FontSize="13"
+                           HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── RIGHT PANEL: Selected school ── -->
+        <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="2"
+                Style="{StaticResource Card}"
+                Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <!-- School ID badge -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                    <Border Background="{StaticResource PrimaryBrush}" CornerRadius="20" Padding="10,4">
+                        <TextBlock FontSize="12" FontWeight="Bold" Foreground="White">
+                            <Run Text="शाळा क्र."/>
+                            <Run Text="{Binding SelectedSchool.Id, FallbackValue=''}"/>
+                        </TextBlock>
+                    </Border>
+                    <Border Background="#F0FDF4" CornerRadius="20" Padding="10,4" Margin="8,0,0,0">
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#166534">
+                            <Run Text="{Binding SelectedSchool.MemberCount, FallbackValue=0}"/>
+                            <Run Text=" सभासद"/>
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+
+                <!-- Edit fields -->
+                <TextBlock Text="शाळेचे नाव" Style="{StaticResource FormLabel}"/>
+                <TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}"
+                         Height="36" Margin="0,0,0,12"/>
+
+                <TextBlock Text="गाव / ठिकाण" Style="{StaticResource FormLabel}"/>
+                <TextBox Text="{Binding EditLocation, UpdateSourceTrigger=PropertyChanged}"
+                         Height="36" Margin="0,0,0,12"/>
+
+                <TextBlock Text="मुख्याध्यापकाचे नाव" Style="{StaticResource FormLabel}"/>
+                <TextBox Text="{Binding EditPrinciple, UpdateSourceTrigger=PropertyChanged}"
+                         Height="36" Margin="0,0,0,12"/>
+
+                <TextBlock Text="संपर्क क्रमांक" Style="{StaticResource FormLabel}"/>
+                <TextBox Text="{Binding EditContact, UpdateSourceTrigger=PropertyChanged}"
+                         Height="36" Margin="0,0,0,16"/>
+
+                <Button Style="{StaticResource BtnPrimary}" Command="{Binding SaveSchoolCmd}"
+                        Content="💾 बदल जतन करा" Height="38" Margin="0,0,0,10"/>
+
+                <!-- Danger zone -->
+                <Separator Background="#F1F5F9" Margin="0,6,0,10"/>
+                <Border Background="#FEF2F2" CornerRadius="8" Padding="12,10" Margin="0,0,0,10">
+                    <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="#7F1D1D">
+                        ⚠ सभासद असलेल्या शाळा हटवता येणार नाहीत. आधी सर्व सभासद हटवा.
+                    </TextBlock>
+                </Border>
+                <Button Style="{StaticResource BtnDanger}" Command="{Binding DeleteSchoolCmd}"
+                        Content="🗑 शाळा कायमची हटवा" Height="36"/>
+
+                <!-- Status -->
+                <TextBlock Text="{Binding StatusMsg}" Foreground="{StaticResource PrimaryBrush}"
+                           FontSize="12" Margin="0,12,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
