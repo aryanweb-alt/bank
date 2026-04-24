@@ -1,0 +1,304 @@
+<Window x:Class="PatpediApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sahkar Patpedhi"
+        Icon="/logo.ico"
+        Height="800" Width="1280"
+        MinHeight="600" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        ResizeMode="CanResize"
+        Background="{DynamicResource ContentBgBrush}">
+
+    <Window.Resources>
+        <Style x:Key="ModernScrollBar" TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid x:Name="Bg" SnapsToDevicePixels="true" Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="true" IsEnabled="{TemplateBinding IsEnabled}">
+                                <Track.Thumb>
+                                    <Thumb x:Name="Thumb">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border Background="#4ade80" CornerRadius="4" Opacity="0.4"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1E8F87"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavBtnActive" TargetType="Button" BasedOn="{StaticResource NavBtn}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#0F766E"/>
+        </Style>
+
+        <Style x:Key="NavBtnIcon" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="0,12"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="ToolTipService.Placement" Value="Right"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Margin="6,2" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1E8F87"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavBtnIconActive" TargetType="Button" BasedOn="{StaticResource NavBtnIcon}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#0F766E"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SidebarCol" Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#0F766E">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="16" BorderBrush="#1E8F87" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel x:Name="HeaderExpanded" Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="पतपेढी" FontSize="22" FontWeight="Bold" Foreground="White" Margin="0,0,0,4"/>
+                            <TextBlock Text="Management System" FontSize="13" Foreground="#99F6E4"/>
+                        </StackPanel>
+                        <StackPanel x:Name="HeaderCollapsed" Grid.Column="0" VerticalAlignment="Center" Visibility="Collapsed" HorizontalAlignment="Center">
+                            <TextBlock Text="SP" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                        </StackPanel>
+                        <Button x:Name="BtnToggle" Grid.Column="1" Content="◀" Click="ToggleSidebar_Click" 
+                                Background="Transparent" Foreground="White" BorderThickness="0" FontSize="16" Cursor="Hand"
+                                VerticalAlignment="Center" Padding="8"/>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="FooterExpanded" DockPanel.Dock="Bottom" Padding="16" BorderBrush="#1E8F87" BorderThickness="0,1,0,0">
+                    <Button Click="Refresh_Click" Style="{StaticResource NavBtn}" ToolTip="Refresh Data">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🔄" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="Refresh Data" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Border>
+
+                <Border x:Name="FooterCollapsed" DockPanel.Dock="Bottom" Visibility="Collapsed" Padding="0,5" BorderBrush="#1E8F87" BorderThickness="0,1,0,0">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Button Click="Refresh_Click" Style="{StaticResource NavBtnIcon}" ToolTip="Refresh Data">🔄</Button>
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer x:Name="NavExpandedScroll" VerticalScrollBarVisibility="Auto" 
+                      Margin="10,20,0,0" Padding="0,0,8,0">
+            <ScrollViewer.Resources>
+                <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+            </ScrollViewer.Resources>
+            
+            <StackPanel x:Name="NavExpanded">
+                <Button Style="{StaticResource NavBtnActive}" Click="Nav_Click" Tag="Dashboard">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/> <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="📊" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="डॅशबोर्ड" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Schools">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="🏫" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="शाळा" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Members">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="👥" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="सभासद नोंदणी" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+                
+                <Border Height="1" Background="#1E8F87" Margin="8,12,18,12"/>
+                
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Loans">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="💰" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="कर्ज वाटप" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Monthly">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="📥" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="मासिक जमा" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="MonthEnd">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="📋" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="वसुली यादी" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+                
+                <Border Height="1" Background="#1E8F87" Margin="8,12,18,12"/>
+
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Passbook">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="📕" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="पासबुक" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Defaulters">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="🚨" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="थकबाकीदार" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+                
+                <Border Height="1" Background="#1E8F87" Margin="8,12,18,12"/>
+
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Expenses">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="💸" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="खर्च" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Reports">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="📈" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="अहवाल" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource NavBtn}" Click="Nav_Click" Tag="Backup">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="35"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="💾" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="बॅकअप" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                    </Grid>
+                </Button>
+            </StackPanel>
+        </ScrollViewer>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,0" Visibility="Collapsed">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+                    </ScrollViewer.Resources>
+                    <StackPanel x:Name="NavCollapsed"> <Button Style="{StaticResource NavBtnIconActive}" Click="Nav_Click" Tag="Dashboard" ToolTip="डॅशबोर्ड">📊</Button>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="Schools" ToolTip="शाळा">🏫</Button>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="Members" ToolTip="सभासद नोंदणी">👥</Button>
+                        <Border Height="1" Background="#1E8F87" Margin="10,12"/>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="Loans" ToolTip="कर्ज वाटप">💰</Button>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="Monthly" ToolTip="मासिक जमा">📥</Button>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="MonthEnd" ToolTip="वसुली यादी">📋</Button>
+                        <Border Height="1" Background="#1E8F87" Margin="10,12"/>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="Passbook" ToolTip="पासबुक">📕</Button>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="Defaulters" ToolTip="थकबाकीदार">🚨</Button>
+                        <Border Height="1" Background="#1E8F87" Margin="10,12"/>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="Expenses" ToolTip="खर्च">💸</Button>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="Reports" ToolTip="अहवाल">📈</Button>
+                        <Button Style="{StaticResource NavBtnIcon}" Click="Nav_Click" Tag="Backup" ToolTip="बॅकअप">💾</Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <ContentControl Grid.Column="1" x:Name="ContentArea" Background="#F8FAFC"/>
+    </Grid>
+</Window>
